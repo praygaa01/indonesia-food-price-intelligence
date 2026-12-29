@@ -1,0 +1,89 @@
+table fact_anomaly
+	lineageTag: d16ff3a2-8d93-4027-8130-0daaa4ffddbe
+
+	column week
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 7a427a14-a787-425a-accc-627ae52849aa
+		summarizeBy: none
+		sourceColumn: week
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column price
+		dataType: double
+		formatString: #,##0
+		lineageTag: 1d86dce9-38dc-4eca-8c49-b8c38dbd9491
+		summarizeBy: none
+		sourceColumn: price
+
+	column commodity
+		dataType: string
+		lineageTag: e3437dd0-d9c8-4bcc-bfd2-c418509f0063
+		summarizeBy: none
+		sourceColumn: commodity
+
+	column province
+		dataType: string
+		lineageTag: 65fce6a5-4dee-4388-835f-7b03e13669af
+		summarizeBy: none
+		sourceColumn: province
+
+	column robust_z
+		dataType: double
+		formatString: 0.0
+		lineageTag: 9182e554-1037-43cc-ae56-f4e9c10f389e
+		summarizeBy: none
+		sourceColumn: robust_z
+
+	column size_pct
+		dataType: double
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: ad1912fd-4333-40e3-adbd-f05874f68382
+		summarizeBy: none
+		sourceColumn: size_pct
+
+	column iqr_agrees
+		dataType: boolean
+		lineageTag: e18cc293-b81e-4358-b300-89c1c4d6037c
+		summarizeBy: none
+		sourceColumn: iqr_agrees
+
+	column anomaly_type
+		dataType: string
+		lineageTag: e17588a9-5835-4e6f-983a-3e77c3c99610
+		summarizeBy: none
+		sourceColumn: anomaly_type
+
+	column episode_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 84f96605-634e-42ef-9520-56d86d69ae2d
+		summarizeBy: none
+		sourceColumn: episode_id
+
+	column share_provinces
+		dataType: double
+		formatString: 0%
+		lineageTag: 37c64917-e281-46c5-ab47-12750b92d228
+		summarizeBy: none
+		sourceColumn: share_provinces
+
+	column scope
+		dataType: string
+		lineageTag: b2df019b-98be-40e6-a98a-1ce8ffdd827d
+		summarizeBy: none
+		sourceColumn: scope
+
+	partition fact_anomaly = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "fact_anomaly.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Kept = Table.SelectColumns(Headers, {"week", "price", "commodity", "province", "robust_z", "size_pct", "iqr_agrees", "anomaly_type", "episode_id", "share_provinces", "scope"}),
+				    Blanks = Table.ReplaceValue(Kept, "", null, Replacer.ReplaceValue, Table.ColumnNames(Kept)),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"week", type date}, {"price", type number}, {"commodity", type text}, {"province", type text}, {"robust_z", type number}, {"size_pct", type number}, {"iqr_agrees", type logical}, {"anomaly_type", type text}, {"episode_id", Int64.Type}, {"share_provinces", type number}, {"scope", type text}}, "en-US")
+				in
+				    Typed
+

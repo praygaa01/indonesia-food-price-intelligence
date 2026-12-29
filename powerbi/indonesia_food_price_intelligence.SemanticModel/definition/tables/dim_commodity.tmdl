@@ -1,0 +1,28 @@
+table dim_commodity
+	lineageTag: cdbe9d54-cae7-46c6-bf9a-a8ba2267a8f6
+
+	column commodity
+		dataType: string
+		lineageTag: 464fdb9b-3dbd-403b-bf28-9abc84d56b55
+		summarizeBy: none
+		sourceColumn: commodity
+
+	column volatility_rank
+		dataType: int64
+		formatString: 0
+		lineageTag: f6641acb-98a1-4d24-93b9-30ffa31b4daa
+		summarizeBy: none
+		sourceColumn: volatility_rank
+
+	partition dim_commodity = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "dim_commodity.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Kept = Table.SelectColumns(Headers, {"commodity", "volatility_rank"}),
+				    Blanks = Table.ReplaceValue(Kept, "", null, Replacer.ReplaceValue, Table.ColumnNames(Kept)),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"commodity", type text}, {"volatility_rank", Int64.Type}}, "en-US")
+				in
+				    Typed
+

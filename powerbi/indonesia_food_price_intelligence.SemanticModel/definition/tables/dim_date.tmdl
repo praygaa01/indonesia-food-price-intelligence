@@ -1,0 +1,65 @@
+table dim_date
+	lineageTag: dc9eb495-1821-49ab-b525-97e6be0d110d
+	dataCategory: Time
+
+	column date
+		dataType: dateTime
+		isKey
+		formatString: yyyy-mm-dd
+		lineageTag: f4cb7453-f17f-4fb4-b9b8-0b5db78c9bd5
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column year
+		dataType: int64
+		formatString: 0
+		lineageTag: a945e107-03fa-4c9a-876a-f97505db5888
+		summarizeBy: none
+		sourceColumn: year
+
+	column month_no
+		dataType: int64
+		formatString: 0
+		lineageTag: 552fdf35-912f-4c00-8445-079451740860
+		summarizeBy: none
+		sourceColumn: month_no
+
+	column month_name
+		dataType: string
+		lineageTag: 7daa80b2-4533-4e74-8511-c011e337789f
+		summarizeBy: none
+		sourceColumn: month_name
+		sortByColumn: month_no
+
+	column year_month
+		dataType: string
+		lineageTag: 8284f485-0cc9-49c4-84d2-9f1701f79cc7
+		summarizeBy: none
+		sourceColumn: year_month
+
+	column is_ramadan
+		dataType: boolean
+		lineageTag: 5d3b49ae-5ee6-463a-b185-2f3a8f773f5d
+		summarizeBy: none
+		sourceColumn: is_ramadan
+
+	column year_quarter
+		dataType: string
+		lineageTag: f998932e-295c-48af-adfb-ccd7b34d1adb
+		summarizeBy: none
+		sourceColumn: year_quarter
+
+	partition dim_date = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "dim_date.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Kept = Table.SelectColumns(Headers, {"date", "year", "month_no", "month_name", "year_month", "year_quarter", "is_ramadan"}),
+				    Blanks = Table.ReplaceValue(Kept, "", null, Replacer.ReplaceValue, Table.ColumnNames(Kept)),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"date", type date}, {"year", Int64.Type}, {"month_no", Int64.Type}, {"month_name", type text}, {"year_month", type text}, {"year_quarter", type text}, {"is_ramadan", type logical}}, "en-US")
+				in
+				    Typed
+

@@ -1,0 +1,54 @@
+table fact_forecast_scores
+	lineageTag: a1cdb27b-e68e-4d1e-a225-8cabdba9be3e
+
+	column commodity
+		dataType: string
+		lineageTag: 8c13a85d-73b5-4dd4-b0fb-0c84606e257b
+		summarizeBy: none
+		sourceColumn: commodity
+
+	column model
+		dataType: string
+		lineageTag: cedf9439-fe66-48b1-9239-63f7448e1c3d
+		summarizeBy: none
+		sourceColumn: model
+
+	column MAE
+		dataType: double
+		formatString: #,##0
+		lineageTag: 3794844e-02ae-4ff9-acfb-5d87682109db
+		summarizeBy: none
+		sourceColumn: MAE
+
+	column RMSE
+		dataType: double
+		formatString: #,##0
+		lineageTag: 4b5c9681-fcfc-4d95-aff0-0a0f731c8bd4
+		summarizeBy: none
+		sourceColumn: RMSE
+
+	column MAPE
+		dataType: double
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: f2ae28a4-e918-414e-a21a-94620ef2b1eb
+		summarizeBy: none
+		sourceColumn: MAPE
+
+	column sarima_beats_last_price
+		dataType: string
+		lineageTag: 4638e711-9364-48bf-ac5a-95ce2697776d
+		summarizeBy: none
+		sourceColumn: sarima_beats_last_price
+
+	partition fact_forecast_scores = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "fact_forecast_scores.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Kept = Table.SelectColumns(Headers, {"commodity", "model", "MAE", "RMSE", "MAPE", "sarima_beats_last_price"}),
+				    Blanks = Table.ReplaceValue(Kept, "", null, Replacer.ReplaceValue, Table.ColumnNames(Kept)),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"commodity", type text}, {"model", type text}, {"MAE", type number}, {"RMSE", type number}, {"MAPE", type number}, {"sarima_beats_last_price", type text}}, "en-US")
+				in
+				    Typed
+

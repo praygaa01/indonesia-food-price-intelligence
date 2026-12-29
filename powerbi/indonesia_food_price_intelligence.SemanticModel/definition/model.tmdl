@@ -1,0 +1,33 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["_Measures","dim_date","dim_province","dim_commodity","fact_price_monthly","fact_national_monthly","fact_food_index","fact_anomaly","fact_commodity_volatility","fact_province_volatility","fact_calendar_month","fact_event_effect","fact_forecast","fact_forecast_scores","fact_early_warning","fact_warning_test","DataFolder"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table _Measures
+ref table dim_date
+ref table dim_province
+ref table dim_commodity
+ref table fact_price_monthly
+ref table fact_national_monthly
+ref table fact_food_index
+ref table fact_anomaly
+ref table fact_commodity_volatility
+ref table fact_province_volatility
+ref table fact_calendar_month
+ref table fact_event_effect
+ref table fact_forecast
+ref table fact_forecast_scores
+ref table fact_early_warning
+ref table fact_warning_test
+
+ref cultureInfo en-US
+

@@ -1,0 +1,49 @@
+table fact_calendar_month
+	lineageTag: e3e8f8fe-1fdf-4c5e-a016-ba1151bc86ef
+
+	column commodity
+		dataType: string
+		lineageTag: e7fe87a8-0f31-48bf-bc73-7b95b33b3644
+		summarizeBy: none
+		sourceColumn: commodity
+
+	column calendar_month
+		dataType: int64
+		formatString: 0
+		lineageTag: a842ecd3-e139-4789-a791-efcda443b131
+		summarizeBy: none
+		sourceColumn: calendar_month
+
+	column median_mom
+		dataType: double
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: de596be3-09e9-46ae-93af-0bf321450c66
+		summarizeBy: none
+		sourceColumn: median_mom
+
+	column share_years_up
+		dataType: double
+		formatString: 0%
+		lineageTag: df1e8749-9179-448d-b5c5-e7ffd0d87cb4
+		summarizeBy: none
+		sourceColumn: share_years_up
+
+	column years
+		dataType: int64
+		formatString: 0
+		lineageTag: 2ccfb34c-458c-4014-afc6-1daf315f87f7
+		summarizeBy: none
+		sourceColumn: years
+
+	partition fact_calendar_month = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "fact_calendar_month.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Kept = Table.SelectColumns(Headers, {"commodity", "calendar_month", "median_mom", "share_years_up", "years"}),
+				    Blanks = Table.ReplaceValue(Kept, "", null, Replacer.ReplaceValue, Table.ColumnNames(Kept)),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"commodity", type text}, {"calendar_month", Int64.Type}, {"median_mom", type number}, {"share_years_up", type number}, {"years", Int64.Type}}, "en-US")
+				in
+				    Typed
+

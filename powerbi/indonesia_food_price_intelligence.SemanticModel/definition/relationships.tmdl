@@ -1,0 +1,72 @@
+relationship fact_price_monthly_commodity
+	fromColumn: fact_price_monthly.commodity
+	toColumn: dim_commodity.commodity
+
+relationship fact_price_monthly_province
+	fromColumn: fact_price_monthly.province
+	toColumn: dim_province.province
+
+relationship fact_price_monthly_month
+	fromColumn: fact_price_monthly.month
+	toColumn: dim_date.date
+
+relationship fact_national_monthly_commodity
+	fromColumn: fact_national_monthly.commodity
+	toColumn: dim_commodity.commodity
+
+relationship fact_national_monthly_month
+	fromColumn: fact_national_monthly.month
+	toColumn: dim_date.date
+
+relationship fact_food_index_month
+	fromColumn: fact_food_index.month
+	toColumn: dim_date.date
+
+relationship fact_anomaly_commodity
+	fromColumn: fact_anomaly.commodity
+	toColumn: dim_commodity.commodity
+
+relationship fact_anomaly_province
+	fromColumn: fact_anomaly.province
+	toColumn: dim_province.province
+
+relationship fact_anomaly_week
+	fromColumn: fact_anomaly.week
+	toColumn: dim_date.date
+
+relationship fact_commodity_volatility_commodity
+	fromColumn: fact_commodity_volatility.commodity
+	toColumn: dim_commodity.commodity
+
+relationship fact_province_volatility_commodity
+	fromColumn: fact_province_volatility.commodity
+	toColumn: dim_commodity.commodity
+
+relationship fact_province_volatility_province
+	fromColumn: fact_province_volatility.province
+	toColumn: dim_province.province
+
+relationship fact_calendar_month_commodity
+	fromColumn: fact_calendar_month.commodity
+	toColumn: dim_commodity.commodity
+
+relationship fact_event_effect_commodity
+	fromColumn: fact_event_effect.commodity
+	toColumn: dim_commodity.commodity
+
+relationship fact_forecast_commodity
+	fromColumn: fact_forecast.commodity
+	toColumn: dim_commodity.commodity
+
+relationship fact_forecast_scores_commodity
+	fromColumn: fact_forecast_scores.commodity
+	toColumn: dim_commodity.commodity
+
+relationship fact_early_warning_commodity
+	fromColumn: fact_early_warning.commodity
+	toColumn: dim_commodity.commodity
+
+relationship fact_early_warning_province
+	fromColumn: fact_early_warning.province
+	toColumn: dim_province.province
+

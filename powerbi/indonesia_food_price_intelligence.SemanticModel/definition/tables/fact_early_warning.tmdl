@@ -1,0 +1,63 @@
+table fact_early_warning
+	lineageTag: aca78663-dde1-44f5-891f-c15514def443
+
+	column week
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 55c8627f-b4ad-4b51-8488-b747219a343d
+		summarizeBy: none
+		sourceColumn: week
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column commodity
+		dataType: string
+		lineageTag: 3fce92af-8380-41c3-8e4b-0039bd6f2176
+		summarizeBy: none
+		sourceColumn: commodity
+
+	column province
+		dataType: string
+		lineageTag: ad947583-5bdf-4d34-9e65-90303f9685e1
+		summarizeBy: none
+		sourceColumn: province
+
+	column price
+		dataType: double
+		formatString: #,##0
+		lineageTag: 199dee8f-bb10-408c-9acc-7c19b8f8d75b
+		summarizeBy: none
+		sourceColumn: price
+
+	column volatility_8w
+		dataType: double
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 9cf32a83-2d33-4bf1-ba1a-b74284b0364b
+		summarizeBy: none
+		sourceColumn: volatility_8w
+
+	column threshold
+		dataType: double
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 5ac7d6fb-7fc9-447f-8fd1-04ea451b4850
+		summarizeBy: none
+		sourceColumn: threshold
+
+	column elevated
+		dataType: boolean
+		lineageTag: 54564bf1-cc16-4136-a8b7-743e20216229
+		summarizeBy: none
+		sourceColumn: elevated
+
+	partition fact_early_warning = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "fact_early_warning.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Kept = Table.SelectColumns(Headers, {"week", "commodity", "province", "price", "volatility_8w", "threshold", "elevated"}),
+				    Blanks = Table.ReplaceValue(Kept, "", null, Replacer.ReplaceValue, Table.ColumnNames(Kept)),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"week", type date}, {"commodity", type text}, {"province", type text}, {"price", type number}, {"volatility_8w", type number}, {"threshold", type number}, {"elevated", type logical}}, "en-US")
+				in
+				    Typed
+

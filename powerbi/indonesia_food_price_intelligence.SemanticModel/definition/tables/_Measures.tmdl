@@ -1,0 +1,217 @@
+table _Measures
+	lineageTag: 1e00b190-5d1b-421a-b45e-4980b373f5a0
+
+	/// Average national price. Read it for one commodity at a time.
+	measure 'National Price' = AVERAGE(fact_national_monthly[price])
+		formatString: #,##0
+		lineageTag: 2d509589-7bb8-469f-b3ed-bdc385c5f983
+
+	/// National price in the latest month shown.
+	measure 'Latest Price' = VAR m = CALCULATE(MAX(fact_national_monthly[month]), ALL(dim_commodity)) RETURN CALCULATE(AVERAGE(fact_national_monthly[price]), fact_national_monthly[month] = m)
+		formatString: #,##0
+		lineageTag: 26df9faf-987a-4dd7-9f55-46da37206f3b
+
+	/// Change from the previous month.
+	measure 'Latest MoM' = VAR m = CALCULATE(MAX(fact_national_monthly[month]), ALL(dim_commodity)) RETURN CALCULATE(AVERAGE(fact_national_monthly[mom_change]), fact_national_monthly[month] = m)
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: e0d30fb9-24d9-4377-826c-c1d74db0b996
+
+	/// Change from the same month last year.
+	measure 'Latest YoY' = VAR m = CALCULATE(MAX(fact_national_monthly[month]), ALL(dim_commodity)) RETURN CALCULATE(AVERAGE(fact_national_monthly[yoy_change]), fact_national_monthly[month] = m)
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: a3ae1245-6c35-4119-9af3-29d9bc4149e9
+
+	/// National month-on-month change.
+	measure 'MoM Change' = AVERAGE(fact_national_monthly[mom_change])
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: bf6c77ac-4716-497b-a236-7be5147b1f1a
+
+	/// Average price in the latest year shown against the 2018 average.
+	measure 'Change Since 2018' = VAR y = MAX(dim_date[year]) VAR now = CALCULATE(AVERAGE(fact_national_monthly[price]), ALL(dim_date), dim_date[year] = y) VAR base = CALCULATE(AVERAGE(fact_national_monthly[price]), ALL(dim_date), dim_date[year] = 2018) RETURN DIVIDE(now, base) - 1
+		formatString: 0%
+		lineageTag: 9bf1c4be-cedd-4b60-ae12-677b187c3658
+
+	/// Weighted food price index, 2018 = 100.
+	measure 'Food Index' = AVERAGE(fact_food_index[index])
+		formatString: 0.0
+		lineageTag: 58d9b111-2196-48f1-8ef5-0e68d0a3d5b7
+
+	/// Index in the latest month shown.
+	measure 'Latest Food Index' = VAR m = MAX(fact_food_index[month]) RETURN CALCULATE(AVERAGE(fact_food_index[index]), fact_food_index[month] = m)
+		formatString: 0.0
+		lineageTag: e249227d-1960-444a-9595-0448d121c42f
+
+	/// Index change from the same month last year.
+	measure 'Food Index YoY' = VAR m = MAX(fact_food_index[month]) VAR now = CALCULATE(AVERAGE(fact_food_index[index]), ALL(dim_date), fact_food_index[month] = m) VAR prior_year = CALCULATE(AVERAGE(fact_food_index[index]), ALL(dim_date), fact_food_index[month] = EDATE(m, -12)) RETURN IF(NOT ISBLANK(prior_year), DIVIDE(now, prior_year) - 1)
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: daa7d632-b688-465e-ab9b-82af90a8735f
+
+	/// Number of commodities.
+	measure 'Commodities Monitored' = DISTINCTCOUNT(fact_national_monthly[commodity])
+		formatString: 0
+		lineageTag: 9b713788-8811-4865-8bdd-2cefa2affde0
+
+	/// Runs of consecutive unusual weeks, counted once each.
+	measure 'Anomaly Episodes' = DISTINCTCOUNT(fact_anomaly[episode_id])
+		formatString: #,##0
+		lineageTag: 5b23e791-bca6-4482-8690-b02547452bad
+
+	/// Typical weekly price swing in the median province. Main volatility measure.
+	measure 'Weekly Volatility' = AVERAGE(fact_commodity_volatility[weekly_volatility])
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: d64546d6-7f50-42b1-8b23-d1d184fd2013
+
+	/// Coefficient of variation. Includes long-term price growth.
+	measure CV = AVERAGE(fact_commodity_volatility[cv])
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 1da6280b-541b-4cf5-a908-b518ea110eb0
+
+	/// Average size of monthly changes, up or down.
+	measure 'Avg Abs MoM' = AVERAGE(fact_commodity_volatility[avg_abs_mom_change])
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 5a99e6be-9a01-41ca-bbe7-385f625b9760
+
+	/// Largest national month-on-month increase.
+	measure 'Largest Monthly Rise' = MAX(fact_commodity_volatility[max_mom_increase])
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 19d22ece-8dbf-48b4-9b89-a78f814306de
+
+	/// Share of months with a national change above 10%.
+	measure 'Months With Big Moves' = AVERAGE(fact_commodity_volatility[share_months_big_move])
+		formatString: 0%
+		lineageTag: c988002a-86a4-42ae-8a16-1b4b8c3b21f6
+
+	/// Commodity with the largest weekly swings.
+	measure 'Most Volatile Commodity' = CONCATENATEX(TOPN(1, VALUES(dim_commodity[commodity]), [Weekly Volatility], DESC), dim_commodity[commodity], ", ")
+		lineageTag: 14b9bf50-d665-4f07-a70c-543e17ffaa44
+
+	/// Average difference from the median province in the same month.
+	measure 'Avg Gap vs Median' = AVERAGE(fact_price_monthly[gap_vs_median])
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 41603ea2-d517-4f97-b918-824855b7657f
+
+	/// Average provincial price. Read it for one commodity at a time.
+	measure 'Province Price' = AVERAGE(fact_price_monthly[price])
+		formatString: #,##0
+		lineageTag: 4634aef9-1466-49e3-b56b-ae777504eb9e
+
+	/// Province with the largest average gap above the median.
+	measure 'Highest Price Province' = CONCATENATEX(TOPN(1, VALUES(dim_province[province]), [Avg Gap vs Median], DESC), dim_province[province] & " (" & FORMAT([Avg Gap vs Median], "+0%;-0%") & ")", ", ")
+		lineageTag: 69f07647-b290-47eb-a0d5-379d012646a3
+
+	/// Province with the largest average gap below the median.
+	measure 'Lowest Price Province' = CONCATENATEX(TOPN(1, VALUES(dim_province[province]), [Avg Gap vs Median], ASC), dim_province[province] & " (" & FORMAT([Avg Gap vs Median], "+0%;-0%") & ")", ", ")
+		lineageTag: 4382a1ba-8f0e-46de-a02b-e5ca5a954171
+
+	/// 1.00 means as volatile as the typical province.
+	measure 'Relative Volatility' = MEDIAN(fact_province_volatility[relative_volatility])
+		formatString: 0.00
+		lineageTag: 5fa3e63d-15a2-4a8d-8b3a-d6b2f29e95c2
+
+	/// Province with the highest relative volatility.
+	measure 'Least Stable Province' = CONCATENATEX(TOPN(1, VALUES(dim_province[province]), [Relative Volatility], DESC), dim_province[province] & " (" & FORMAT([Relative Volatility], "0.00") & "x)", ", ")
+		lineageTag: cddc0a86-0578-4eb7-90f6-5df7529864cd
+
+	/// Median month-on-month change in this calendar month.
+	measure 'Median Calendar Change' = AVERAGE(fact_calendar_month[median_mom])
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: f2a950b1-fcca-4744-a441-d193a0f175a9
+
+	/// Median price change against 8-5 weeks before the event.
+	measure 'Event Change' = AVERAGE(fact_event_effect[median_change])
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: d1c00079-1c8a-4c7d-9ba5-f78a18850e5c
+
+	/// Number of years the price rose.
+	measure 'Years Up' = SUM(fact_event_effect[years_up])
+		formatString: 0
+		lineageTag: 1b7301d3-d579-4304-bf1b-09f0fbeda34c
+
+	/// Number of years in the comparison.
+	measure 'Years Observed' = SUM(fact_event_effect[years])
+		formatString: 0
+		lineageTag: c4bd13f7-ed02-4a09-a47c-4814a026e6af
+
+	/// Actual national price.
+	measure 'Actual Price' = AVERAGE(fact_forecast[actual])
+		formatString: #,##0
+		lineageTag: 536b7fc8-78e4-4627-b3bb-9e6e640a1e19
+
+	/// SARIMA forecast.
+	measure 'Forecast Price' = AVERAGE(fact_forecast[forecast])
+		formatString: #,##0
+		lineageTag: 1aa31434-9237-47f3-936d-3185606877f8
+
+	/// Lower end of the 80% range.
+	measure 'Forecast Low' = AVERAGE(fact_forecast[low80])
+		formatString: #,##0
+		lineageTag: 87f6c8dd-dbb7-426a-a7a4-6c4bb59353f4
+
+	/// Upper end of the 80% range.
+	measure 'Forecast High' = AVERAGE(fact_forecast[high80])
+		formatString: #,##0
+		lineageTag: b4a8b252-3a01-45d2-b8ba-b095670e1228
+
+	/// Average percentage error, one month ahead, January to November 2026.
+	measure 'Forecast Error' = AVERAGE(fact_forecast_scores[MAPE])
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: e226d3be-b704-46e3-a672-8a416ebddff4
+
+	/// Commodity-province pairs with unusually high recent volatility.
+	measure 'Elevated Signals' = CALCULATE(COUNTROWS(fact_early_warning), fact_early_warning[elevated] = TRUE())
+		formatString: 0
+		lineageTag: 9b769aac-9b7d-4fbf-8cb7-ed7ef68611f2
+
+	/// Commodity-province pairs checked.
+	measure 'Signals Monitored' = COUNTROWS(fact_early_warning)
+		formatString: 0
+		lineageTag: a710c98f-7f04-4ba8-82bc-156594a1bb4d
+
+	/// How often a move above 10% followed an elevated signal.
+	measure 'Big Move Rate After Signal' = AVERAGE(fact_warning_test[rate_when_elevated])
+		formatString: 0%
+		lineageTag: 302823c8-7252-4a0d-9adc-34e177e2b1f7
+
+	/// How often a move above 10% followed when there was no signal.
+	measure 'Big Move Rate Without Signal' = AVERAGE(fact_warning_test[rate_when_not])
+		formatString: 0%
+		lineageTag: 4150d2a1-7a6e-4302-bed8-c1ba5c05b0ab
+
+	/// Share of big moves that had a signal beforehand.
+	measure 'Big Moves Caught' = AVERAGE(fact_warning_test[share_big_moves_caught])
+		formatString: 0%
+		lineageTag: 0fb64c44-f2dc-4eab-bfb6-8e41c19df497
+
+	/// Text built from the data.
+	measure 'Insight Volatility' = VAR hi = TOPN(1, ALL(dim_commodity[commodity]), [Weekly Volatility], DESC) VAR lo = TOPN(1, ALL(dim_commodity[commodity]), [Weekly Volatility], ASC) RETURN CONCATENATEX(hi, dim_commodity[commodity]) & " swings " & FORMAT(CALCULATE([Weekly Volatility], hi), "0.0%") & " in a typical week. " & CONCATENATEX(lo, dim_commodity[commodity]) & " moves only " & FORMAT(CALCULATE([Weekly Volatility], lo), "0.0%") & "."
+		lineageTag: 622172ba-ea98-44e1-bc8b-b3b9eece0617
+
+	/// Text built from the data.
+	measure 'Insight Region' = CALCULATE("Prices are highest in " & [Highest Price Province] & " and lowest in " & [Lowest Price Province] & ", compared with the median province.", ALL(dim_date), ALL(dim_commodity))
+		lineageTag: edf67d78-7165-4e24-bfa4-d4336c5acfa7
+
+	/// Text built from the data.
+	measure 'Insight Growth' = VAR t = ADDCOLUMNS(ALL(dim_commodity[commodity]), "@g", [Change Since 2018]) VAR top1 = TOPN(1, t, [@g], DESC) RETURN CONCATENATEX(top1, dim_commodity[commodity] & " has risen most since 2018: " & FORMAT([@g], "+0%") & " on average in " & MAX(dim_date[year]) & ".")
+		lineageTag: 4bd6f2e8-144f-4fd4-8d85-2030e82c45cb
+
+	/// Position of the provincial capital.
+	measure Longitude = AVERAGE(dim_province[longitude])
+		formatString: 0.00
+		lineageTag: ec6e444f-787a-41d8-ba52-2322ac3986c2
+
+	/// Position of the provincial capital.
+	measure Latitude = AVERAGE(dim_province[latitude])
+		formatString: 0.00
+		lineageTag: 55ab3234-9de2-484a-8baa-4cb90b9fd277
+
+	column Placeholder
+		dataType: string
+		isHidden
+		lineageTag: 66c304b2-6321-40e9-88e3-37d4560c23ef
+		summarizeBy: none
+		sourceColumn: Placeholder
+
+	partition _Measures = m
+		mode: import
+		source = #table(type table [Placeholder = text], {})
+

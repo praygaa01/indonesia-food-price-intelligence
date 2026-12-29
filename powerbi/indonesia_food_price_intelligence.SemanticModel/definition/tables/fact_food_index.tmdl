@@ -1,0 +1,32 @@
+table fact_food_index
+	lineageTag: 17b04ba7-e01e-4065-8ac3-14828c6e5338
+
+	column month
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: e0e1a7fb-09bc-4913-9c1b-3c68004cb75c
+		summarizeBy: none
+		sourceColumn: month
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column index
+		dataType: double
+		formatString: 0.0
+		lineageTag: 7b8b390f-98ce-46cd-a557-ea229f12e3ca
+		summarizeBy: none
+		sourceColumn: index
+
+	partition fact_food_index = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "fact_food_index.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Filtered = Table.SelectRows(Headers, each [commodity] = "Semua (tertimbang)"),
+				    Kept = Table.SelectColumns(Filtered, {"month", "index"}),
+				    Blanks = Table.ReplaceValue(Kept, "", null, Replacer.ReplaceValue, Table.ColumnNames(Kept)),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"month", type date}, {"index", type number}}, "en-US")
+				in
+				    Typed
+

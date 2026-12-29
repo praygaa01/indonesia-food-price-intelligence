@@ -1,0 +1,70 @@
+table fact_commodity_volatility
+	lineageTag: 48b21e66-2c65-4e7a-a52d-245f8946e554
+
+	column commodity
+		dataType: string
+		lineageTag: 9297e526-a620-4a94-9266-b191b8ef6d43
+		summarizeBy: none
+		sourceColumn: commodity
+
+	column weekly_volatility
+		dataType: double
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 52d0c73d-3180-48e5-b553-b02500174ea2
+		summarizeBy: none
+		sourceColumn: weekly_volatility
+
+	column cv
+		dataType: double
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 1cde4916-1bee-4701-984b-a201280cf7d3
+		summarizeBy: none
+		sourceColumn: cv
+
+	column avg_abs_mom_change
+		dataType: double
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 881edec0-4fa8-47f2-84fa-015c24e2f002
+		summarizeBy: none
+		sourceColumn: avg_abs_mom_change
+
+	column max_mom_increase
+		dataType: double
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 3e454701-88e9-4017-9eaf-661a3a38985d
+		summarizeBy: none
+		sourceColumn: max_mom_increase
+
+	column share_months_big_move
+		dataType: double
+		formatString: 0%
+		lineageTag: 22416ec6-ca30-407e-9e02-9f155af0d0f6
+		summarizeBy: none
+		sourceColumn: share_months_big_move
+
+	column min_price
+		dataType: double
+		formatString: #,##0
+		lineageTag: d483ac3d-82d6-499c-9a6f-00a1dff866d6
+		summarizeBy: none
+		sourceColumn: min_price
+
+	column max_price
+		dataType: double
+		formatString: #,##0
+		lineageTag: 4ed9107a-3aa0-4bb8-abb0-0ca792173968
+		summarizeBy: none
+		sourceColumn: max_price
+
+	partition fact_commodity_volatility = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "fact_commodity_volatility.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Kept = Table.SelectColumns(Headers, {"commodity", "weekly_volatility", "cv", "avg_abs_mom_change", "max_mom_increase", "share_months_big_move", "min_price", "max_price"}),
+				    Blanks = Table.ReplaceValue(Kept, "", null, Replacer.ReplaceValue, Table.ColumnNames(Kept)),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"commodity", type text}, {"weekly_volatility", type number}, {"cv", type number}, {"avg_abs_mom_change", type number}, {"max_mom_increase", type number}, {"share_months_big_move", type number}, {"min_price", type number}, {"max_price", type number}}, "en-US")
+				in
+				    Typed
+

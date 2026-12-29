@@ -1,0 +1,20 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.pytest_cache/
+
+# Raw and processed PIHPS prices stay local (Bank Indonesia: all rights reserved)
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+
+# Secrets, such as a BPS API token
+.env
+
+# Local files
+reports/*.txt
+Thumbs.db
+.vscode/

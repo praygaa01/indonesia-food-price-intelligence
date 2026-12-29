@@ -1,0 +1,6 @@
+/// Folder that holds the pipeline output. Keep the final backslash.
+expression DataFolder = "D:\Portofolio\indonesia-food-price-intelligence\data\processed\powerbi\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 527921cd-bc1a-4be8-84d0-c443d0bc163e
+
+	annotation PBI_ResultType = Text
+

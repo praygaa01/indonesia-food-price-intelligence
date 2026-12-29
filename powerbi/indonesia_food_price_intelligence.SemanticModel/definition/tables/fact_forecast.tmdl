@@ -1,0 +1,58 @@
+table fact_forecast
+	lineageTag: ee2b0033-ca60-43d3-9c8a-2fc8f3f61c2d
+
+	column commodity
+		dataType: string
+		lineageTag: 9fb618ee-7012-4f53-86dd-81a736e149da
+		summarizeBy: none
+		sourceColumn: commodity
+
+	column month
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 56bfd148-4415-461e-ac63-15a188f1ac1d
+		summarizeBy: none
+		sourceColumn: month
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column actual
+		dataType: double
+		formatString: #,##0
+		lineageTag: 048cc4a7-faca-4442-a7ef-916080700b71
+		summarizeBy: none
+		sourceColumn: actual
+
+	column forecast
+		dataType: double
+		formatString: #,##0
+		lineageTag: 3937a4f3-9574-4dfc-bc08-667c1e3dd5d9
+		summarizeBy: none
+		sourceColumn: forecast
+
+	column low80
+		dataType: double
+		formatString: #,##0
+		lineageTag: e163b8ee-11a0-4991-b9b2-ddf91c22ffb7
+		summarizeBy: none
+		sourceColumn: low80
+
+	column high80
+		dataType: double
+		formatString: #,##0
+		lineageTag: 307908d5-582b-45c0-ae5b-185933920808
+		summarizeBy: none
+		sourceColumn: high80
+
+	partition fact_forecast = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "fact_forecast.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Kept = Table.SelectColumns(Headers, {"commodity", "month", "actual", "forecast", "low80", "high80"}),
+				    Blanks = Table.ReplaceValue(Kept, "", null, Replacer.ReplaceValue, Table.ColumnNames(Kept)),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"commodity", type text}, {"month", type date}, {"actual", type number}, {"forecast", type number}, {"low80", type number}, {"high80", type number}}, "en-US")
+				in
+				    Typed
+

@@ -1,0 +1,47 @@
+table dim_province
+	lineageTag: 39318a0c-3f19-432c-a9d7-33db36da4012
+
+	column province
+		dataType: string
+		lineageTag: 7d496efc-e267-4695-8e86-206dd9bed144
+		summarizeBy: none
+		sourceColumn: province
+
+	column island_group
+		dataType: string
+		lineageTag: 23c340e5-1f8e-4fa3-98b0-5445e25b405f
+		summarizeBy: none
+		sourceColumn: island_group
+
+	column capital
+		dataType: string
+		lineageTag: f9ecd506-3963-4ee5-8b03-c3e98da7a557
+		summarizeBy: none
+		sourceColumn: capital
+
+	column latitude
+		dataType: double
+		formatString: 0.00
+		lineageTag: 2538238e-310f-48cc-88d5-9681e28f9cbd
+		summarizeBy: none
+		sourceColumn: latitude
+
+	column longitude
+		dataType: double
+		formatString: 0.00
+		lineageTag: d6abf7e3-2ae2-4727-a578-c26ad9f28d30
+		summarizeBy: none
+		sourceColumn: longitude
+
+	partition dim_province = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "dim_province.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Kept = Table.SelectColumns(Headers, {"province", "island_group", "capital", "latitude", "longitude"}),
+				    Blanks = Table.ReplaceValue(Kept, "", null, Replacer.ReplaceValue, Table.ColumnNames(Kept)),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"province", type text}, {"island_group", type text}, {"capital", type text}, {"latitude", type number}, {"longitude", type number}}, "en-US")
+				in
+				    Typed
+

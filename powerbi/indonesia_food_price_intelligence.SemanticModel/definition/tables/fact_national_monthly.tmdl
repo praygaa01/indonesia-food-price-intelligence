@@ -1,0 +1,52 @@
+table fact_national_monthly
+	lineageTag: 2bac5942-8e1f-4a56-b59a-32e1f0431a52
+
+	column commodity
+		dataType: string
+		lineageTag: 44a64134-f3bc-414d-ba09-7e552df72c73
+		summarizeBy: none
+		sourceColumn: commodity
+
+	column month
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 848bfea3-b1a0-412b-ba61-4e15cd56e667
+		summarizeBy: none
+		sourceColumn: month
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column price
+		dataType: double
+		formatString: #,##0
+		lineageTag: 055c4df8-d4ab-4a88-a5ff-eddca788852b
+		summarizeBy: none
+		sourceColumn: price
+
+	column mom_change
+		dataType: double
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: bfc94263-5a0d-4a2c-b4ee-9eb1c0aa9371
+		summarizeBy: none
+		sourceColumn: mom_change
+
+	column yoy_change
+		dataType: double
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 57d90ddb-3144-49fd-be7e-857eddc132a1
+		summarizeBy: none
+		sourceColumn: yoy_change
+
+	partition fact_national_monthly = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "fact_price_monthly.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Filtered = Table.SelectRows(Headers, each [province] = "Nasional"),
+				    Kept = Table.SelectColumns(Filtered, {"commodity", "month", "price", "mom_change", "yoy_change"}),
+				    Blanks = Table.ReplaceValue(Kept, "", null, Replacer.ReplaceValue, Table.ColumnNames(Kept)),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"commodity", type text}, {"month", type date}, {"price", type number}, {"mom_change", type number}, {"yoy_change", type number}}, "en-US")
+				in
+				    Typed
+

@@ -1,0 +1,61 @@
+table fact_event_effect
+	lineageTag: ab32822b-b48d-41b6-a9e6-ac7bfa51575e
+
+	column commodity
+		dataType: string
+		lineageTag: 612a015a-fa6c-47a7-83d8-9a601486418f
+		summarizeBy: none
+		sourceColumn: commodity
+
+	column event
+		dataType: string
+		lineageTag: 8187ec8e-efbc-47cc-974a-b0ff6ec8bbfb
+		summarizeBy: none
+		sourceColumn: event
+
+	column window
+		dataType: string
+		lineageTag: 7e542895-545c-4159-b0f0-9de48adb042a
+		summarizeBy: none
+		sourceColumn: window
+
+	column years
+		dataType: int64
+		formatString: 0
+		lineageTag: eeb936aa-72b7-4afb-94a5-0795cca7d78f
+		summarizeBy: none
+		sourceColumn: years
+
+	column years_up
+		dataType: int64
+		formatString: 0
+		lineageTag: 591adfc5-7308-4964-b3c3-a694b46af668
+		summarizeBy: none
+		sourceColumn: years_up
+
+	column median_change
+		dataType: double
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: d5476475-0c46-4757-91f5-c3d6de9b1556
+		summarizeBy: none
+		sourceColumn: median_change
+
+	column share_ordinary_as_large
+		dataType: double
+		formatString: 0%
+		lineageTag: 79c59602-5258-437b-9969-d233df8b5906
+		summarizeBy: none
+		sourceColumn: share_ordinary_as_large
+
+	partition fact_event_effect = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "fact_event_effect.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Kept = Table.SelectColumns(Headers, {"commodity", "event", "window", "years", "years_up", "median_change", "share_ordinary_as_large"}),
+				    Blanks = Table.ReplaceValue(Kept, "", null, Replacer.ReplaceValue, Table.ColumnNames(Kept)),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"commodity", type text}, {"event", type text}, {"window", type text}, {"years", Int64.Type}, {"years_up", Int64.Type}, {"median_change", type number}, {"share_ordinary_as_large", type number}}, "en-US")
+				in
+				    Typed
+

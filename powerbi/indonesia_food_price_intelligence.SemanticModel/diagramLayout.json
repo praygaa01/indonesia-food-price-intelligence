@@ -1,0 +1,230 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 1793.2426379757781,
+            "y": 576.45525401406189
+          },
+          "nodeIndex": "_Measures",
+          "nodeLineageTag": "b60d4025-492f-4d62-88e9-8a4594ec4cca",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 644.755636820574,
+            "y": 774.3237809853016
+          },
+          "nodeIndex": "dim_commodity",
+          "nodeLineageTag": "cdbe9d54-cae7-46c6-bf9a-a8ba2267a8f6",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1440.1141968705222,
+            "y": 597.465136838727
+          },
+          "nodeIndex": "dim_date",
+          "nodeLineageTag": "1d070f00-a9c7-46f5-8466-bf310aa220f8",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 897.51295123515979,
+            "y": 215.65415515596032
+          },
+          "nodeIndex": "dim_province",
+          "nodeLineageTag": "39318a0c-3f19-432c-a9d7-33db36da4012",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 982.293907169534,
+            "y": 598.89447098099754
+          },
+          "nodeIndex": "fact_anomaly",
+          "nodeLineageTag": "d16ff3a2-8d93-4027-8130-0daaa4ffddbe",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 572.33303887452348,
+            "y": 1202.910508028124
+          },
+          "nodeIndex": "fact_calendar_month",
+          "nodeLineageTag": "e3e8f8fe-1fdf-4c5e-a016-ba1151bc86ef",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 50,
+            "y": 741.04230189626742
+          },
+          "nodeIndex": "fact_commodity_volatility",
+          "nodeLineageTag": "48b21e66-2c65-4e7a-a52d-245f8946e554",
+          "size": {
+            "height": 272,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 560.957950075217,
+            "y": -50
+          },
+          "nodeIndex": "fact_early_warning",
+          "nodeLineageTag": "aca78663-dde1-44f5-891f-c15514def443",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 306.61934795042657,
+            "y": 440.14145018138424
+          },
+          "nodeIndex": "fact_event_effect",
+          "nodeLineageTag": "ab32822b-b48d-41b6-a9e6-ac7bfa51575e",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1559.2426379757781,
+            "y": 411.70814383261006
+          },
+          "nodeIndex": "fact_food_index",
+          "nodeLineageTag": "17b04ba7-e01e-4065-8ac3-14828c6e5338",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 355.28835234652905,
+            "y": 921.94222857059663
+          },
+          "nodeIndex": "fact_forecast",
+          "nodeLineageTag": "ee2b0033-ca60-43d3-9c8a-2fc8f3f61c2d",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 602.30439955040345,
+            "y": 258.99794219991259
+          },
+          "nodeIndex": "fact_forecast_scores",
+          "nodeLineageTag": "a1cdb27b-e68e-4d1e-a225-8cabdba9be3e",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 891.49420994366733,
+            "y": 961.2506301332196
+          },
+          "nodeIndex": "fact_national_monthly",
+          "nodeLineageTag": "2bac5942-8e1f-4a56-b59a-32e1f0431a52",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1190.9212126519024,
+            "y": 287.64762038931258
+          },
+          "nodeIndex": "fact_price_monthly",
+          "nodeLineageTag": "f7e2f50d-c282-499c-b27f-fd6aece2982c",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 657.144920257786,
+            "y": 542.53885609816336
+          },
+          "nodeIndex": "fact_province_volatility",
+          "nodeLineageTag": "83b751bf-bdb6-4ba9-ae71-e0afc472c240",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2077.2426379757781,
+            "y": 626.45525401406189
+          },
+          "nodeIndex": "fact_warning_test",
+          "nodeLineageTag": "acf550a2-713d-432c-a19b-17ee9732c1a4",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

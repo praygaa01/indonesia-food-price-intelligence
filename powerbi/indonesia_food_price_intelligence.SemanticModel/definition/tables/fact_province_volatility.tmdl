@@ -1,0 +1,41 @@
+table fact_province_volatility
+	lineageTag: 83b751bf-bdb6-4ba9-ae71-e0afc472c240
+
+	column commodity
+		dataType: string
+		lineageTag: 60fb6ca3-23ac-4e8a-ac1e-2a247a0fc0e6
+		summarizeBy: none
+		sourceColumn: commodity
+
+	column province
+		dataType: string
+		lineageTag: edeb8bdf-8c01-44b1-8738-88b09430465b
+		summarizeBy: none
+		sourceColumn: province
+
+	column weekly_volatility
+		dataType: double
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 1d780108-ca03-4671-b348-2a1b60c12110
+		summarizeBy: none
+		sourceColumn: weekly_volatility
+
+	column relative_volatility
+		dataType: double
+		formatString: 0.00
+		lineageTag: f863a6b1-0ba7-4c21-ae2f-df477650fc4b
+		summarizeBy: none
+		sourceColumn: relative_volatility
+
+	partition fact_province_volatility = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "fact_province_volatility.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Kept = Table.SelectColumns(Headers, {"commodity", "province", "weekly_volatility", "relative_volatility"}),
+				    Blanks = Table.ReplaceValue(Kept, "", null, Replacer.ReplaceValue, Table.ColumnNames(Kept)),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"commodity", type text}, {"province", type text}, {"weekly_volatility", type number}, {"relative_volatility", type number}}, "en-US")
+				in
+				    Typed
+
